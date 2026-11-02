@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Divers
+/logs/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Bimind : journaux et sorties de Gemini (contexte.md et decisions.md, eux, se commitent)
+/.bimind/journal/
+/.bimind/out/
+
+# Images sources de la DA (versions optimisées dans public/assets/img)
+/img/source/

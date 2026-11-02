@@ -1,0 +1,12 @@
+# Fallback pour un hébergement mutualisé où l'on ne peut pas choisir
+# le dossier racine : tout est redirigé vers public/.
+# (Inutile avec Docker : Apache pointe déjà sur public/.)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Ceinture + bretelles : jamais servir les fichiers sensibles
+<FilesMatch "^\.env|\.sql$|\.md$|composer\.(json|lock)$">
+    Require all denied
+</FilesMatch>
