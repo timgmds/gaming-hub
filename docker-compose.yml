@@ -1,0 +1,62 @@
+# Gaming Hub — environnement de développement
+#   docker compose up -d --build
+#   Site       : http://localhost:8080
+#   phpMyAdmin : http://localhost:8081
+name: gaminghub
+
+services:
+  app:
+    build: ./docker
+    container_name: gaminghub-app
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./:/var/www/html
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    container_name: gaminghub-db
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-gaminghub}
+      MARIADB_USER: ${DB_USER:-gaminghub}
+      MARIADB_PASSWORD: ${DB_PASS:-gaminghub}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:-root}
+      TZ: Europe/Paris
+    volumes:
+      - db_data:/var/lib/mysql
+      # Exécuté automatiquement au tout premier démarrage (volume vide)
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT_HOST:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: gaminghub-pma
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASS:-root}
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
