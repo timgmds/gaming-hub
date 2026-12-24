@@ -1,0 +1,53 @@
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Syntaxe et auto-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: mariadb:11
+        env:
+          MARIADB_DATABASE: gaminghub
+          MARIADB_USER: gaminghub
+          MARIADB_PASSWORD: gaminghub
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      APP_ENV: local
+      APP_KEY: cle-des-tests-automatiques
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: gaminghub
+      DB_USER: gaminghub
+      DB_PASS: gaminghub
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Syntaxe de tous les fichiers PHP
+        run: git ls-files -z '*.php' | xargs -0 -n 1 php -l > /dev/null
+      - name: Base de données neuve
+        run: mysql -h 127.0.0.1 -u gaminghub -pgaminghub gaminghub < database/schema.sql
+      - name: Échecs (positions atteignables comparées aux valeurs de référence)
+        run: php bin/chess-selftest.php
+      - name: Poker (300 mains simulées, aucun jeton créé ni perdu)
+        run: php bin/poker-selftest.php 300
+      - name: Sécurité (scores, connexion, Wordle)
+        run: php bin/security-selftest.php

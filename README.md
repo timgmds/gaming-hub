@@ -1,5 +1,7 @@
 # 🏴‍☠️ Gaming Hub — « Pavillon noir »
 
+[![Vérifications](https://github.com/timgmds/gaming-hub/actions/workflows/verifications.yml/badge.svg)](https://github.com/timgmds/gaming-hub/actions/workflows/verifications.yml)
+
 Plateforme de jeux en PHP à l'univers pirate (parchemin, mer gravée, sceaux de cire) :
 2048, Wordle, Sudoku, Démineur, Bataille navale, Échecs et Puissance 4 (solo, local et
 **en ligne classé ELO**), Poker Texas Hold'em multijoueur avec bots, **défi du jour**,
