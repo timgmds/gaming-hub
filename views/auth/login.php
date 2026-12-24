@@ -2,6 +2,9 @@
 $error = flash('login_error');
 $success = flash('login_success');
 $oldUsername = flash('old_username') ?? '';
+// Démo en ligne : le compte d'essai est déjà rempli, il suffit de valider.
+$demoUser = getenv('DEMO_USER') ?: '';
+$demoPassword = getenv('DEMO_PASSWORD') ?: '';
 ?>
 <div class="auth-page">
     <section class="auth-visual sea">
@@ -24,16 +27,19 @@ $oldUsername = flash('old_username') ?? '';
             <?php if ($success): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
             <?php if ($error): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?>
 
+            <?php if ($demoUser): ?><div class="alert alert-success">Démo : le compte « <?= e($demoUser) ?> » est déjà rempli (mot de passe : <?= e($demoPassword) ?>). Il suffit de valider.</div><?php endif; ?>
+
             <form method="POST" action="/?page=login">
                 <?= csrfField() ?>
                 <div class="form-group">
                     <label for="login_username">Pseudo</label>
                     <input type="text" id="login_username" name="username" placeholder="ton nom de pirate"
-                           value="<?= e($oldUsername) ?>" autocomplete="username" required <?= $oldUsername ? '' : 'autofocus' ?>>
+                           value="<?= e($oldUsername ?: $demoUser) ?>" autocomplete="username" required <?= $oldUsername ? '' : 'autofocus' ?>>
                 </div>
                 <div class="form-group">
                     <label for="login_password">Mot de passe</label>
                     <input type="password" id="login_password" name="password" placeholder="••••••••"
+                           value="<?= $oldUsername ? '' : e($demoPassword) ?>"
                            autocomplete="current-password" required <?= $oldUsername ? 'autofocus' : '' ?>>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block btn-large">Embarquer !</button>

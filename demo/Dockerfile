@@ -9,7 +9,9 @@ ENV DB_HOST=127.0.0.1 \
     DB_USER=app \
     DB_PASS=demo-interne \
     APP_ENV=production \
-    APP_DEBUG=false
+    APP_DEBUG=false \
+    DEMO_USER=invite \
+    DEMO_PASSWORD=bienvenue
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends mariadb-server \
@@ -33,6 +35,7 @@ RUN chmod +x /usr/local/bin/start-demo \
       CREATE USER 'app'@'localhost' IDENTIFIED BY 'demo-interne'; CREATE USER 'app'@'127.0.0.1' IDENTIFIED BY 'demo-interne'; \
       GRANT ALL ON \`${DB_NAME}\`.* TO 'app'@'localhost'; GRANT ALL ON \`${DB_NAME}\`.* TO 'app'@'127.0.0.1';" \
  && mariadb "${DB_NAME}" < /var/www/html/database/schema.sql \
+ && php /var/www/html/demo/compte-demo.php \
  && mariadb-admin shutdown \
  && chown -R www-data:www-data /var/www/html
 
